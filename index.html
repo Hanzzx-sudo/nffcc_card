@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Kotak Kenangan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Caveat:wght@500;600&family=Work+Sans:wght@400;500&display=swap');
+
+  :root {
+    --paper: #F6EEE2;
+    --paper-deep: #EFE3D1;
+    --ink: #3B2F2C;
+    --blush: #D99A9E;
+    --sage: #93A585;
+    --gold: #B4924F;
+    --shadow: rgba(59, 47, 44, 0.18);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Work Sans', sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,0.5), transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(180,146,79,0.08), transparent 50%),
+      var(--paper);
+    background-attachment: fixed;
+    padding: 28px 16px 120px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, .fab, .card, header {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image: radial-gradient(rgba(59,47,44,0.035) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+    position: relative;
+  }
+
+  .sprig {
+    font-size: 22px;
+    opacity: 0.55;
+    letter-spacing: 6px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 32px;
+    margin: 6px 0 2px;
+    color: var(--ink);
+  }
+
+  .sub {
+    font-family: 'Caveat', cursive;
+    font-size: 19px;
+    color: var(--gold);
+    margin: 0;
+  }
+
+  .board {
+    max-width: 520px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 14px;
+  }
+
+  @media (min-width: 480px) {
+    .board { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .card {
+    background: #fff;
+    padding: 10px 10px 34px;
+    border-radius: 2px;
+    box-shadow: 0 6px 16px var(--shadow), 0 1px 2px var(--shadow);
+    position: relative;
+    transform: rotate(var(--tilt));
+    transition: transform 0.2s ease;
+    cursor: pointer;
+  }
+
+  .card:nth-child(4n) { --tilt: -3deg; }
+  .card:nth-child(4n+1) { --tilt: 2deg; }
+  .card:nth-child(4n+2) { --tilt: -1.5deg; }
+  .card:nth-child(4n+3) { --tilt: 3deg; }
+
+  .card:active { transform: rotate(0deg) scale(0.97); }
+
+  .card .pin {
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e8c4c7, var(--blush));
+    box-shadow: 0 2px 3px var(--shadow);
+  }
+
+  .card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+    background: var(--paper-deep);
+  }
+
+  .card .stamp {
+    font-family: 'Caveat', cursive;
+    font-size: 15px;
+    color: var(--ink);
+    opacity: 0.55;
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 50px 20px;
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--ink);
+    opacity: 0.5;
+  }
+
+  .fab {
+    position: fixed;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 35% 30%, #c9a66b, var(--gold) 70%);
+    box-shadow: 0 8px 20px rgba(180,146,79,0.45), inset 0 -3px 6px rgba(0,0,0,0.15);
+    color: #fff;
+    font-size: 30px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    z-index: 10;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .fab:active { transform: translateX(-50%) scale(0.9); }
+
+  .fab.sealing {
+    animation: seal 0.6s ease;
+  }
+
+  @keyframes seal {
+    0% { transform: translateX(-50%) scale(1); }
+    40% { transform: translateX(-50%) scale(0.8) rotate(-8deg); }
+    70% { transform: translateX(-50%) scale(1.08) rotate(4deg); }
+    100% { transform: translateX(-50%) scale(1) rotate(0deg); }
+  }
+
+  #fileInput { display: none; }
+
+  .toast {
+    position: fixed;
+    bottom: 104px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 9px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-family: 'Work Sans', sans-serif;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(30,22,20,0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 24px;
+  }
+
+  .overlay.show { display: flex; }
+
+  .overlay img {
+    max-width: 100%;
+    max-height: 70vh;
+    border-radius: 2px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+
+  .overlay-close {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: none;
+    color: var(--paper);
+    font-size: 28px;
+    cursor: pointer;
+  }
+
+  .overlay-del {
+    margin-top: 16px;
+    background: none;
+    border: 1px solid rgba(246,238,226,0.4);
+    color: var(--paper);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 60px 0;
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="sprig">⁘ ⁘ ⁘</div>
+    <h1>Kotak Kenangan</h1>
+    <p class="sub">album digital</p>
+  </header>
+
+  <div class="board" id="board">
+    <div class="loading">membuka kotak...</div>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" multiple aria-label="Pilih foto untuk ditambahkan">
+  <label class="fab" id="fabBtn" for="fileInput" aria-label="Tambah foto">+</label>
+  <div class="toast" id="toast" role="status"></div>
+
+  <div class="overlay" id="overlay">
+    <button class="overlay-close" id="overlayClose" aria-label="Tutup">×</button>
+    <div style="text-align:center;">
+      <img id="overlayImg" src="" alt="Foto kenangan">
+      <br>
+      <button class="overlay-del" id="overlayDel">Hapus foto ini</button>
+    </div>
+  </div>
+
+<script>
+const board = document.getElementById('board');
+const fileInput = document.getElementById('fileInput');
+const fabBtn = document.getElementById('fabBtn');
+const toast = document.getElementById('toast');
+const overlay = document.getElementById('overlay');
+const overlayImg = document.getElementById('overlayImg');
+const overlayClose = document.getElementById('overlayClose');
+const overlayDel = document.getElementById('overlayDel');
+
+const STORE_KEY = 'kotak-kenangan:photos';
+let photos = [];
+let activeIndex = null;
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+function todayStamp() {
+  const d = new Date();
+  const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  return d.getDate() + ' ' + bulan[d.getMonth()];
+}
+
+// Semua data disimpan di localStorage browser HP ini saja (tidak sinkron
+// ke device/browser lain). Foto ukuran penuh & thumbnail digabung jadi satu
+// index sederhana karena localStorage bersifat sinkron & lokal.
+function makeId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function loadPhotos() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    photos = raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    photos = [];
+  }
+  render();
+}
+
+function saveIndex() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(photos));
+    return true;
+  } catch (e) {
+    if (e && e.name === 'QuotaExceededError') {
+      showToast('Penyimpanan penuh. Hapus beberapa foto lama dulu.');
+    } else {
+      showToast('Gagal menyimpan. Coba lagi ya.');
+    }
+    return false;
+  }
+}
+
+function render() {
+  board.innerHTML = '';
+  if (photos.length === 0) {
+    board.innerHTML = '<div class="empty">masih kosong...<br>tekan tombol di bawah untuk mengisi</div>';
+    return;
+  }
+  photos.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class="pin"></div><img src="${p.thumb}" alt="Kenangan ${p.date}"><div class="stamp">${p.date}</div>`;
+    card.addEventListener('click', () => openOverlay(i));
+    board.appendChild(card);
+  });
+}
+
+function openOverlay(i) {
+  activeIndex = i;
+  overlayImg.src = photos[i].full || photos[i].thumb;
+  overlay.classList.add('show');
+}
+
+function closeOverlay() {
+  overlay.classList.remove('show');
+  activeIndex = null;
+}
+
+overlayClose.addEventListener('click', closeOverlay);
+overlay.addEventListener('click', (e) => { if (e.target === overlay) closeOverlay(); });
+
+overlayDel.addEventListener('click', () => {
+  if (activeIndex === null) return;
+  const removed = photos.splice(activeIndex, 1)[0];
+  const ok = saveIndex();
+  if (ok) {
+    render();
+    closeOverlay();
+    showToast('Foto dihapus.');
+  } else {
+    photos.splice(activeIndex, 0, removed); // batalkan penghapusan lokal kalau save gagal
+  }
+});
+
+function resizeImage(file, maxDim, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > maxDim) {
+          height = Math.round(height * (maxDim / width));
+          width = maxDim;
+        } else if (height > maxDim) {
+          width = Math.round(width * (maxDim / height));
+          height = maxDim;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('Gagal memuat gambar ke kanvas'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('Gagal membaca file dari perangkat'));
+    reader.readAsDataURL(file);
+  });
+}
+
+fileInput.addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files);
+  if (files.length === 0) return;
+
+  fabBtn.classList.add('sealing');
+  showToast('Menyimpan...');
+
+  let successCount = 0;
+
+  for (const file of files) {
+    try {
+      const [full, thumb] = await Promise.all([
+        resizeImage(file, 900, 0.65),
+        resizeImage(file, 320, 0.6)
+      ]);
+      photos.unshift({ id: makeId(), full, thumb, date: todayStamp() });
+      const ok = saveIndex();
+      if (!ok) {
+        photos.shift(); // batalkan kalau localStorage penuh/gagal
+        break;
+      }
+      successCount++;
+    } catch (err) {
+      console.error(err);
+      showToast('Error: ' + (err && err.message ? err.message : String(err)));
+    }
+  }
+
+  render();
+  fileInput.value = '';
+  setTimeout(() => fabBtn.classList.remove('sealing'), 600);
+  if (successCount > 0) {
+    showToast(successCount === files.length ? 'Tersimpan ✓' : `${successCount}/${files.length} tersimpan`);
+  }
+});
+
+loadPhotos();
+</script>
+</body>
+</html>
